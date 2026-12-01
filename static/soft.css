@@ -29,8 +29,12 @@
 .client .primary, .client .ghost { border-radius: 999px; }
 .demo-notice { background: #f5edf3; border: 1px solid #e7d9e3; border-radius: 16px; }
 .client .mobilebar { background: var(--accent); }
+.studio-footer { flex-wrap: wrap; align-items: flex-start; }
+.studio-footer .demo-explanation { flex: 1 1 420px; max-width: 700px; }
+.studio-footer .demo-explanation p { font-size: 14px; margin: 0 0 12px; }
 a:focus-visible, button:focus-visible, summary:focus-visible { outline-color: var(--accent); }
 @media (max-width: 580px) {
+  .studio-footer .demo-explanation { flex: 0 1 auto; width: 100%; }
   .studio-book { padding-inline: 14px; }
   .hero-copy h1 { font-size: 43px; }
   .hero-photo img { border-radius: 24px; }
