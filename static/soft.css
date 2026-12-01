@@ -1,0 +1,39 @@
+/* Soft blush direction for the public photography studio. */
+.client {
+  --bg: #fffafd; --panel: #fff; --ink: #493e47; --muted: #766773;
+  --line: #eadfe6; --accent: #89566c; --accent-ink: #fff;
+  background: radial-gradient(ellipse at 0 10%, #f9edf3 0, transparent 38%), var(--bg);
+}
+.studio-brand i { color: var(--accent); }
+.studio-book { border-color: #d5bbc9; padding-inline: 20px; border-radius: 999px; background: #fff9fc; }
+.studio-book:hover { background: #f6e7ef; }
+.kicker { font-size: 13px; text-transform: none; letter-spacing: .07em; font-weight: 500; }
+.hero-copy h1 { font-size: clamp(42px, 4.7vw, 64px); line-height: 1.14; letter-spacing: -.035em; }
+.hero-copy h1 em { color: var(--accent); }
+.hero-copy > p:not(.kicker) { line-height: 1.85; }
+.hero-copy .primary { width: auto; padding-inline: 28px; border-radius: 999px; font-weight: 500; }
+.hero-copy .primary:hover { background: #77465d; }
+.hero-photo img { border-radius: 32px; filter: saturate(.8) contrast(.94); box-shadow: 0 18px 50px #85546b12; }
+.hero-photo figcaption { font-size: 12px; margin-top: 14px; }
+.studio-intro h2, .studio-faq h2, .calc-title { line-height: 1.2; letter-spacing: -.025em; }
+.story-links a { padding: 28px; background: #f8edf3; border: 1px solid #eddee7; border-radius: 24px; }
+.story-links a:nth-child(2) { background: #f3eff8; border-color: #e9e1ef; }
+.story-links a:nth-child(3) { background: #fcf0f2; border-color: #f0e0e5; }
+.story-links a:hover { background: #f0e2ec; }
+.studio-process h3, .studio-faq summary { font-weight: 500; }
+.client .panel { border-radius: 24px; box-shadow: 0 10px 36px #85546b08; }
+.client .theme { border-radius: 16px; background: #fffafd; }
+.client .theme[aria-checked="true"] { background: #f8eaf1; border-color: var(--accent); }
+.client input, .client textarea { background: #fffafd; border-radius: 12px; }
+.client input[type="checkbox"] { accent-color: var(--accent); }
+.client .primary, .client .ghost { border-radius: 999px; }
+.demo-notice { background: #f5edf3; border: 1px solid #e7d9e3; border-radius: 16px; }
+.client .mobilebar { background: var(--accent); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline-color: var(--accent); }
+@media (max-width: 580px) {
+  .studio-book { padding-inline: 14px; }
+  .hero-copy h1 { font-size: 43px; }
+  .hero-photo img { border-radius: 24px; }
+  .story-links a { padding: 22px; }
+  .client .panel { border-radius: 20px; }
+}
