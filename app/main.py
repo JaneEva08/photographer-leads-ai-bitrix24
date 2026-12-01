@@ -56,6 +56,8 @@ def get_ai():
 
 
 def get_b24() -> Bitrix24 | None:
+    if settings.public_demo:
+        return None
     if not settings.b24_url:
         return None
     if "b24" not in _state:
@@ -78,6 +80,8 @@ _basic = HTTPBasic(auto_error=False)
 
 
 def require_admin(creds: HTTPBasicCredentials | None = Depends(_basic)) -> None:
+    if settings.public_demo and not settings.admin_password:
+        raise HTTPException(status_code=503, detail="Рабочее место фотографа не включено в публичную демонстрацию.")
     if not settings.admin_password:
         return
     ok = creds is not None and secrets.compare_digest(
@@ -88,7 +92,7 @@ def require_admin(creds: HTTPBasicCredentials | None = Depends(_basic)) -> None:
 
 
 def check_webhook() -> None:
-    if not settings.admin_password:
+    if not settings.admin_password and not settings.public_demo:
         log.warning("ADMIN_PASSWORD не задан: /admin и /api/manager/* открыты всем. Для сервера задайте пароль.")
     b24 = get_b24()
     if b24 is None:
@@ -113,7 +117,10 @@ async def lifespan(_: FastAPI):
         _loki.close()
 
 
-app = FastAPI(title="ИИ-разбор заявок фотографа", lifespan=lifespan)
+app = FastAPI(title="ИИ-разбор заявок фотографа", lifespan=lifespan,
+              docs_url=None if settings.public_demo else "/docs",
+              redoc_url=None if settings.public_demo else "/redoc",
+              openapi_url=None if settings.public_demo else "/openapi.json")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
@@ -169,6 +176,7 @@ def calc_options():
         "max_hours": prices.rules.get("max_hours", 14),
         "today": today().isoformat(),
         "demo_mode": settings.demo_mode,
+        "public_demo": settings.public_demo,
     }
 
 
@@ -189,7 +197,7 @@ async def calc_request(request: Request):
     except ValidationError as e:
         return _bad(e)
     ai = None
-    if req.comment:
+    if req.comment and not settings.public_demo:
         try:
             ai = get_ai()
         except AIError as e:
@@ -207,7 +215,10 @@ async def calc_request(request: Request):
         "message": "Фотограф проверит дату и подтвердит стоимость в течение 2 часов в рабочее время. Ответ придёт на телефон или email из заявки.",
         "quote": q.as_dict(),
     }
-    if settings.demo_mode:
+    if settings.public_demo:
+        body["status"] = "demo"
+        body["message"] = "Тестовая заявка успешно проверена. Это демонстрация: бронь не создана, данные в Битрикс24 и нейросеть не отправлялись, фотограф с вами связываться не будет."
+    if settings.demo_mode and not settings.public_demo:
         # Только для демо: показать, как заявку увидит фотограф
         body["card"] = result.card.model_dump()
         body["crm"] = result.crm

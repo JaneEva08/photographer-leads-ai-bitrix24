@@ -3,18 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Расчёт фотосъёмки</title>
+  <title>Свет и истории — фотосъёмка и онлайн-расчёт</title>
+  <meta name="description" content="Портреты, семейные истории и события. Выберите формат, проверьте дату и соберите съёмку в интерактивном демо.">
   <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/showcase.css">
 </head>
 <body class="client">
+  <a class="skip-link" href="#calculator">Перейти к расчёту</a>
+  <div class="studio-header wrap"><a class="studio-brand" href="/">свет <i>&</i> истории<span>ФОТОГРАФИЯ О ЛЮДЯХ</span></a><nav aria-label="Основная навигация"><a href="#stories">Направления</a><a href="#how">Как всё проходит</a><a class="studio-book" href="#calculator">Выбрать съёмку</a></nav></div>
+  <section class="studio-hero wrap" aria-labelledby="studio-title"><div class="hero-copy"><p class="kicker">Люди. Чувства. Настоящий момент.</p><h1 id="studio-title">Ваша жизнь.<br><em>В красивом свете.</em></h1><p>Сохранить близость, поймать движение, увидеть себя по-новому. Выберите историю — и соберите съёмку под себя.</p><a class="primary" href="#calculator">Рассчитать съёмку</a><span class="hero-small">Без предоплаты и обязательств</span></div><figure class="hero-photo"><img src="/static/images/studio-triptych.png" alt="Иллюстративные портрет, свадебная история и сценическая съёмка" fetchpriority="high" width="1536" height="1024"><figcaption>Визуальная концепция · изображения созданы ИИ для демо</figcaption></figure></section>
+  <section class="studio-intro wrap" id="stories"><div><p class="kicker">Маленькие и большие истории</p><h2>Повод может быть любым.</h2></div><p>Для себя, для двоих, для всей семьи. В калькуляторе — шесть направлений, длительность и дополнения. Стоимость меняется по вашему выбору.</p></section>
+  <section class="story-links wrap" aria-label="Направления съёмки"><a href="#calculator" data-preset="individual"><span>Портрет</span><small>Увидеть себя иначе</small></a><a href="#calculator" data-preset="family"><span>Семья</span><small>Быть рядом, быть собой</small></a><a href="#calculator" data-preset="wedding"><span>Свадьба</span><small>День, который останется</small></a></section>
+  <section class="studio-process wrap" id="how"><div><h3>Вы выбираете</h3><p>Формат, дату и нужные дополнения. Расчёт сразу на экране.</p></div><div><h3>Обсуждаем детали</h3><p>Идею, место, настроение. Предварительную цену подтверждает фотограф.</p></div><div><h3>Сохраняем историю</h3><p>Съёмка без спешки и кадры, к которым хочется возвращаться.</p></div></section>
   <header class="top">
-    <div class="wrap">
+    <div class="wrap" id="calculator">
       <nav class="nav" id="nav" hidden><span aria-current="page">Калькулятор клиента</span><a href="/admin">Рабочее место фотографа</a></nav>
-      <h1>Сколько стоит ваша съёмка</h1>
+      <p class="kicker">Всё начинается с вашей идеи</p><h2 class="calc-title">Соберите свою съёмку</h2>
       <p class="sub">Соберите съёмку, проверьте дату и оставьте заявку. Бронь и стоимость фотограф подтвердит лично.</p>
       <ol class="steps" id="steps">
         <li class="on">Расчёт</li><li>Проверка</li><li>Готово</li>
       </ol>
+      <p class="demo-notice" id="demoNotice" hidden>Интерактивное демо. Используйте тестовые контакты. Реальная бронь и отправка в CRM отключены.</p>
     </div>
   </header>
 
@@ -69,6 +78,7 @@
         <dl class="recap" id="recap"></dl>
         <h2>Как с вами связаться</h2>
         <form id="contact" novalidate>
+          <button type="button" class="ghost" id="fillDemo" hidden>Заполнить тестовыми данными</button>
           <label>Имя <input name="name" autocomplete="name" placeholder="Как к вам обращаться"></label>
           <div class="row">
             <label>Телефон <input name="phone" type="tel" autocomplete="tel" placeholder="+7 900 000-00-00"></label>
@@ -79,7 +89,7 @@
           <label class="check"><input type="checkbox" name="portfolio_consent"> Можно использовать кадры в портфолио фотографа</label>
           <p class="error" id="error" role="alert" hidden></p>
           <div class="actions">
-            <button type="button" class="ghost" id="back">← Изменить расчёт</button>
+            <button type="button" class="ghost" id="back">Изменить расчёт</button>
             <button type="submit" class="primary" id="send">Отправить заявку</button>
           </div>
         </form>
@@ -95,7 +105,7 @@
     <section id="step3" hidden>
       <div class="panel done">
         <div class="tick" aria-hidden="true">✓</div>
-        <h2>Заявка отправлена</h2>
+        <h2 id="doneTitle">Заявка отправлена</h2>
         <p id="doneMsg"></p>
         <p class="muted" id="doneRecap"></p>
         <button type="button" class="ghost" id="again">Новый расчёт</button>
@@ -110,6 +120,8 @@
       </div>
     </section>
   </main>
+  <section class="studio-faq wrap"><h2>Перед съёмкой</h2><details><summary>Я никогда не был(а) на фотосессии. Это нормально?</summary><p>Да. Обсудим настроение и референсы заранее. Во время съёмки фотограф поможет с движением и позами.</p></details><details><summary>Что входит в стоимость?</summary><p>В калькуляторе видны длительность, количество кадров в ретуши и дополнения. Аренда студии оплачивается отдельно. Итоговую стоимость подтверждает фотограф.</p></details><details><summary>Выбранная дата уже забронирована?</summary><p>Калькулятор сверяется с демонстрационным календарём. Отправка заявки не бронирует дату; окончательное решение принимает фотограф.</p></details></section>
+  <footer class="studio-footer wrap"><a class="studio-brand" href="/">свет <i>&</i> истории</a><p>Демонстрационный сайт · вымышленный фотограф, условные цены.<br>Реальные съёмки и заказы через это демо не принимаются.</p><a href="#calculator">Рассчитать съёмку</a></footer>
 
   <a class="mobilebar" id="mobilebar" href="#summary" hidden><span>Итого</span><strong id="mobileTotal"></strong><span>к расчёту ↓</span></a>
 

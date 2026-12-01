@@ -13,6 +13,13 @@ let reqSeq = 0;
 
 const theme = () => OPT.themes.find((t) => t.key === state.theme);
 
+async function api(url, options = {}) {
+  const r = await fetch(url, { ...options, signal: AbortSignal.timeout(15000) });
+  const j = await r.json().catch(() => { throw new Error("Сервер временно недоступен. Попробуйте ещё раз."); });
+  if (!r.ok) throw new Error(j.error || `Ошибка ${r.status}`);
+  return j;
+}
+
 function params() {
   const t = theme();
   return {
@@ -27,8 +34,17 @@ function params() {
 }
 
 async function init() {
-  OPT = await (await fetch("/api/calc/options")).json();
-  if (OPT.demo_mode) $("nav").hidden = false;
+  OPT = await api("/api/calc/options");
+  if (OPT.demo_mode && !OPT.public_demo) $("nav").hidden = false;
+  $("demoNotice").hidden = !OPT.public_demo;
+  $("fillDemo").hidden = !OPT.public_demo;
+  $("fillDemo").addEventListener("click", () => {
+    const f = $("contact").elements;
+    f.name.value = "Тестовый посетитель";
+    f.email.value = "visitor@example.com";
+    f.phone.value = "";
+    f.comment.value = "Тестовая заявка из демонстрации сайта.";
+  });
   const ex = OPT.extras, d = OPT.discounts;
   $("pOut").textContent = `+${rub(ex.out_of_town)}`;
   $("pUrg").textContent = `+${ex.urgent_percent}%`;
@@ -49,6 +65,17 @@ async function init() {
     state.hours = theme().base_hours;
     document.querySelectorAll(".theme").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
     update();
+  });
+  document.querySelectorAll("[data-preset]").forEach((link) => link.addEventListener("click", () => {
+    document.querySelector(`.theme[data-key="${link.dataset.preset}"]`)?.click();
+  }));
+  $("themes").addEventListener("keydown", (e) => {
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+    e.preventDefault();
+    const choices = [...$("themes").querySelectorAll(".theme")];
+    const i = choices.indexOf(document.activeElement);
+    const next = choices[(i + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1) + choices.length) % choices.length];
+    next.focus(); next.click();
   });
 
   document.querySelectorAll(".stepper").forEach((s) => s.addEventListener("click", (e) => {
@@ -99,16 +126,24 @@ async function update() {
     return;
   }
   const seq = ++reqSeq;
-  const r = await fetch("/api/calc/quote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(params()) });
-  const q = await r.json();
-  if (seq !== reqSeq) return; // пришёл ответ на устаревший расчёт
-  if (!r.ok) { $("breakdown").innerHTML = `<p class="error">${esc(q.error)}</p>`; return; }
-  lastQuote = q;
-  $("breakdown").innerHTML = breakdownHtml(q);
-  $("mobileTotal").textContent = (q.is_from ? "от " : "") + rub(q.total);
-  $("mobilebar").hidden = false;
-  $("toStep2").disabled = false;
-  renderDateStatus(q);
+  lastQuote = null;
+  $("toStep2").disabled = true;
+  $("mobilebar").hidden = true;
+  $("breakdown").textContent = "Обновляем расчёт…";
+  try {
+    const q = await api("/api/calc/quote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(params()) });
+    if (seq !== reqSeq) return;
+    lastQuote = q;
+    $("breakdown").innerHTML = breakdownHtml(q);
+    $("mobileTotal").textContent = (q.is_from ? "от " : "") + rub(q.total);
+    $("mobilebar").hidden = false;
+    $("toStep2").disabled = false;
+    renderDateStatus(q);
+  } catch (err) {
+    if (seq !== reqSeq) return;
+    $("breakdown").innerHTML = `<p class="error" role="alert">Не удалось обновить стоимость. Проверьте соединение.</p><button type="button" class="ghost" id="retryQuote">Повторить расчёт</button>`;
+    $("retryQuote").addEventListener("click", update);
+  }
 }
 
 function renderDateStatus(q) {
@@ -147,7 +182,10 @@ function go(step) {
     $("recap").innerHTML = recapHtml();
     $("breakdown2").innerHTML = breakdownHtml(lastQuote);
   }
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  $("calculator").scrollIntoView({ behavior: "smooth", block: "start" });
+  const heading = $(`step${step}`).querySelector("h2");
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
 }
 
 function fail(msg) {
@@ -166,9 +204,8 @@ async function send(e) {
   try {
     const body = { name: f.name || "", phone: f.phone || "", email: f.email || "", comment: f.comment || "",
       consent: !!f.consent, portfolio_consent: !!f.portfolio_consent, params: params() };
-    const r = await fetch("/api/calc/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const j = await r.json().catch(() => ({ error: "Сервер вернул непонятный ответ." }));
-    if (!r.ok) throw new Error(j.error || `Ошибка ${r.status}`);
+    const j = await api("/api/calc/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    $("doneTitle").textContent = j.status === "demo" ? "Тестовая заявка проверена" : "Заявка отправлена";
     $("doneMsg").textContent = j.message;
     $("doneRecap").textContent = `${theme().title}, ${fmtDate(state.date)}, предварительно ${rub(j.quote.total)}.`;
     go(3);
@@ -178,11 +215,14 @@ async function send(e) {
       await renderCard($("card"), j.card, j.crm);
     }
   } catch (err) {
-    fail(err.message === "Failed to fetch" ? "Не удалось отправить — проверьте интернет и попробуйте ещё раз." : err.message);
+    fail(err.name === "TimeoutError" || err.message === "Failed to fetch" ? "Не удалось отправить — проверьте интернет и попробуйте ещё раз." : err.message);
   } finally {
     $("send").disabled = false;
     $("send").textContent = "Отправить заявку";
   }
 }
 
-init();
+init().catch(() => {
+  $("themes").innerHTML = '<p class="error" role="alert">Не удалось загрузить предложения. Проверьте соединение и обновите страницу.</p><button type="button" class="ghost" id="reloadOptions">Обновить страницу</button>';
+  $("reloadOptions").addEventListener("click", () => location.reload());
+});

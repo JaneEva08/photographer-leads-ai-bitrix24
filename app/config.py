@@ -26,6 +26,7 @@ class Settings:
     admin_password: str = os.getenv("ADMIN_PASSWORD", "").strip()
     app_today: str = os.getenv("APP_TODAY", "").strip()
     demo_mode: bool = _bool("DEMO_MODE", False)
+    public_demo: bool = _bool("PUBLIC_DEMO", False)
     privacy_log: Path = ROOT / os.getenv("PRIVACY_LOG", "logs/privacy_log.csv")
     loki_url: str = os.getenv("LOKI_URL", "").strip()
     loki_app: str = os.getenv("LOKI_APP", "photo-leads-ai").strip() or "photo-leads-ai"

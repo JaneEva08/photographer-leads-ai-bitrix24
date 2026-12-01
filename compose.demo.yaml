@@ -1,0 +1,28 @@
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:${DEMO_PORT:-18081}:8000"
+    environment:
+      PUBLIC_DEMO: "true"
+      DEMO_MODE: "false"
+      ADMIN_PASSWORD: ""
+      GIGACHAT_CREDENTIALS: ""
+      B24_URL: ""
+      APP_TODAY: ""
+      LOKI_URL: ""
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/logs:uid=10001,gid=10001,mode=0700
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    cpus: 0.5
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
